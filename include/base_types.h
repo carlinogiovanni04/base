@@ -2,6 +2,8 @@
 #define BASE_TYPES_H
 
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 typedef int8_t  i8;
 typedef int16_t i16;
@@ -18,11 +20,42 @@ typedef double f64;
 
 typedef i32   b32;
 
+typedef size_t usize;
+
+typedef uintptr_t uptr;
+
 #ifndef true
 #define true  1
 #define false 0
 #endif
 
 #define HEADER_IMPLEMENTATION static inline
+#define ALIGN_UP_POW2(val, align) (((val) + ((usize)(align) - 1)) & ~((usize)(align) - 1))
+#define ARRAY_COUNT(arr) (sizeof(arr) / sizeof((arr)[0]))
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
+#define CLAMP(val, lo, hi) MIN(MAX((val), (lo)), (hi))
+
+#define KB(n) ((u64)(n) << 10)
+#define MB(n) ((u64)(n) << 20)
+#define GB(n) ((u64)(n) << 30)
+
+#ifdef  _DEBUG
+#define DEBUG_BREAK() __debugbreak()
+
+#define ASSERT(expr) \
+do { \
+if (!(expr)) { \
+fprintf(stderr, "Assertion failed: (%s), function %s, file %s, line %d.\n", \
+#expr, __func__, __FILE__, __LINE__); \
+fflush(stderr); \
+DEBUG_BREAK(); \
+abort(); \
+} \
+} while (0)
+#else
+#define DEBUG_BREAK() ((void)0)
+#define ASSERT(expr) ((void)sizeof(expr))
+#endif
 
 #endif
