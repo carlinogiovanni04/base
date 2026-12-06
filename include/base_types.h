@@ -40,15 +40,23 @@ typedef uintptr_t uptr;
 #define MB(n) ((u64)(n) << 20)
 #define GB(n) ((u64)(n) << 30)
 
-#ifdef  _DEBUG
-#define DEBUG_BREAK() __debugbreak()
+// NOTE(Giovanni):
+// These are temporary macros, they are necessary due to the lack of a good
+// and safe printf system in C, instead of renaming every printf/fprintf call to 
+// my_printf/my_fprintf when I implement it, I will just create a macro and use it.
+// the macro just calls the C's stdlib versions  for now...
+#define PRINTF  printf
+#define FPRINTF fprintf
+#define FFLUSH  fflush
 
+#ifdef DEBUG
+#define DEBUG_BREAK() __debugbreak()
 #define ASSERT(expr) \
 do { \
 if (!(expr)) { \
-fprintf(stderr, "Assertion failed: (%s), function %s, file %s, line %d.\n", \
+FPRINTF(stderr, "Assertion failed: (%s), function %s, file %s, line %d.\n", \
 #expr, __func__, __FILE__, __LINE__); \
-fflush(stderr); \
+FFLUSH(stderr); \
 DEBUG_BREAK(); \
 abort(); \
 } \
@@ -57,5 +65,6 @@ abort(); \
 #define DEBUG_BREAK() ((void)0)
 #define ASSERT(expr) ((void)sizeof(expr))
 #endif
+
 
 #endif

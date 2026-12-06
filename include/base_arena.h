@@ -83,6 +83,17 @@ HEADER_IMPLEMENTATION void arena_clear(Arena *arena)
     arena->position = 0;
 }
 
+HEADER_IMPLEMENTATION void arena_debug_print_info(Arena *arena)
+{
+    ASSERT(arena);
+    ASSERT(arena->memory);
+    
+    PRINTF("--- Arena Info for arena %p ---\n", &arena);
+    PRINTF("POSITION = %lld\n", arena->position);
+    PRINTF("CAPACITY = %lld\n", arena->capacity);
+    PRINTF("-------------------------------\n");
+}
+
 #define ARENA_PUSH_STRUCT(arena, T)       ((T *)arena_push_aligned((arena), sizeof(T), _Alignof(T)))
 #define ARENA_PUSH_ARRAY(arena, T, count) ((T *)arena_push_aligned((arena), sizeof(T) * (count), _Alignof(T)))
 

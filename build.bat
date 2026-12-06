@@ -1,3 +1,3 @@
 @echo off
 
-cl.exe -Zi -Od -W3 -WX -Iinclude/ examples/example.c -Fe:bin/example.exe
+cl.exe -FC -Zi -Od -W3 -WX -DDEBUG -Iinclude/ examples/example.c -Fe:bin/example.exe
