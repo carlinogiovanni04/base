@@ -8,14 +8,14 @@ typedef struct{
 	u64 length;
 } String;
 
-header_implementation u64 c_string_length(const char* c_string)
+HEADER_IMPLEMENTATION u64 c_string_length(const char* c_string)
 {
 	u64 i = 0;
 	while(c_string[i] != '\0') ++i;
 	return i;
 }
 
-header_implementation String string_create(char* c_string){
+HEADER_IMPLEMENTATION String string_create(char* c_string){
 	return (String){
 		.data   = (u8 *)c_string,
 		.length = c_string_length(c_string)
