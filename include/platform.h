@@ -1,5 +1,5 @@
-#ifndef BASE_PLATFORM_H
-#define BASE_PLATFORM_H
+#ifndef PLATFORM_H
+#define PLATFORM_H
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -31,4 +31,4 @@ HEADER_IMPLEMENTATION void platform_memory_zero(void *ptr, usize size)
     }
 }
 
-#endif // BASE_PLATFORM_H
+#endif // PLATFORM_H

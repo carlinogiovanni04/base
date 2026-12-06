@@ -1,8 +1,8 @@
-#ifndef BASE_ARENA_H
-#define BASE_ARENA_H
+#ifndef ARENA_H
+#define ARENA_H
 
-#include "base_types.h"
-#include "base_platform.h"
+#include "types.h"
+#include "platform.h"
 
 #define ARENA_DEFAULT_ALIGN (2 * sizeof(void *)) 
 
@@ -115,4 +115,4 @@ HEADER_IMPLEMENTATION void arena_temp_end(ArenaTemp temp)
     arena_pop_to(temp.arena, temp.position);
 }
 
-#endif //BASE_ARENA_H
+#endif //ARENA_H
