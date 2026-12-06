@@ -22,4 +22,5 @@ static inline String string_create(char* c_string){
 	};
 }
 
+
 #endif 

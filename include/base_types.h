@@ -23,4 +23,6 @@ typedef i32   b32;
 #define false 0
 #endif
 
+#define header_impl  static inline
+
 #endif
