@@ -1,5 +1,5 @@
-#ifndef string8_H
-#define string8_H
+#ifndef STRING8_H
+#define STRING8_H
 
 #include "types.h"
 #include "arena.h"
@@ -59,4 +59,4 @@ HEADER_IMPLEMENTATION String8 string8_copy(Arena *arena, String8 s)
     return (String8){ .data = buf, .length = s.length };
 }
 
-#endif // string8_H
+#endif // STRING8_H
