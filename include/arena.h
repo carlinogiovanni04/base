@@ -2,11 +2,11 @@
 #define ARENA_H
 
 #include "types.h"
-#include "platform.h"
+#include "memory.h"
 
 #define ARENA_DEFAULT_ALIGN (2 * sizeof(void *)) 
 
-typedef struct{
+typedef struct Arena{
     u8 *memory;
     uptr position;
     uptr capacity; 
@@ -18,7 +18,7 @@ HEADER_IMPLEMENTATION Arena *arena_create(u64 size)
     
     usize total_size = sizeof(Arena) + size;
     
-    Arena* arena = platform_memory_alloc(total_size);
+    Arena* arena = memory_alloc(total_size);
     
     ASSERT(arena);
     
@@ -26,7 +26,7 @@ HEADER_IMPLEMENTATION Arena *arena_create(u64 size)
     arena->position    = 0;
     arena->capacity    = size;
     
-    platform_memory_zero(arena->memory, size);
+    memory_zero(arena->memory, size);
     
     return arena;
 }
@@ -36,7 +36,7 @@ HEADER_IMPLEMENTATION void arena_destroy(Arena *arena)
     ASSERT(arena);
     arena->capacity = 0;
     arena->position = 0;
-    platform_memory_free(arena);
+    memory_free(arena);
 }
 
 

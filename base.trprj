@@ -36,7 +36,7 @@ file=include\types.h|1|0|1
 file_browser_visible=1
 window_width=3440
 window_height=1377
-active_tab=0
+active_tab=6
 split_type=0
 split_ratio=0.500000
 is_split=0
@@ -54,8 +54,10 @@ debugger_show_disasm=1
 debugger_show_profiler=0
 
 [TABS]
-tab=include\arena.h|9|15|0|1|0
+tab=include\arena.h|5|0|0|0|0
 tab=include\string8.h|55|8|13|0|-1
-tab=include\types.h|55|6|38|0|-1
-tab=include\platform.h|70|27|13|0|-1
-tab=examples\example.c|4|0|2|0|-1
+tab=examples\example.c|10|4|0|0|-1
+tab=include\memory.h|3|20|0|0|-1
+tab=build.bat|2|171|0|0|-1
+tab=vendor\c_d2d_dwrite\cd2d.h|3944|0|3945|0|-1
+tab=include\renderer.h|251|0|229|1|-1
