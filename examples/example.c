@@ -3,12 +3,11 @@
 
 int main(void)
 {
-    platform_window_create("Hellope!", 500, 500);
+    Window window = platform_window_create("Hellope!", 500, 500);
         
-    b32 running = true;
-    while(running)
+    while(!platform_window_should_quit(&window))
     {
-        platform_poll_events();
+        platform_window_poll_events(&window);
     }
 
 }
