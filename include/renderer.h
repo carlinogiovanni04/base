@@ -12,6 +12,7 @@
 
 #include "arena.h"
 #include "memory.h"
+#include "input.h"
 
 // NOTE(Giovanni) THANKS Martins Mozeiko
 // https://github.com/mmozeiko/c_d2d_dwrite
@@ -28,7 +29,7 @@ typedef struct
     i32 pos_x;
     i32 pos_y;
     b32 should_quit;
-    
+    Input *input;
     
     // Direct2D / DirectWrite state
     ID2D1Factory          *d2d_factory;
@@ -63,6 +64,28 @@ static LRESULT CALLBACK window_procedure(HWND hwnd, UINT uMsg, WPARAM wParam, LP
     LRESULT result = 0;
     switch(uMsg) 
     {
+        
+       case WM_SYSKEYDOWN:
+       case WM_SYSKEYUP:
+       case WM_KEYDOWN:
+       case WM_KEYUP: {
+           u32 vk_code = (u32)wParam;
+           b32 was_down = ((lParam & (1 << 30)) != 0);
+           b32 is_down  = ((lParam & (1 << 31)) == 0);
+       
+           if (was_down != is_down && vk_code < 256) {
+               window->input->keys[vk_code].is_down = is_down;
+           }
+       } break;
+        
+       case WM_KILLFOCUS: {
+           // Clear held keys
+           for (i32 i = 0; i < 256; ++i) {
+               window->input->keys[i].is_down = 0;
+           }
+       } break;
+        
+        
        case WM_DESTROY: { PostQuitMessage(0); break; }   
        case WM_SIZE: {
             if (window) {
@@ -98,6 +121,8 @@ HEADER_IMPLEMENTATION Window *renderer_window_create(Arena *arena, const char *t
     
     Window *window = (Window *)arena_push(arena, sizeof(Window));
     memory_zero(window, sizeof(Window));
+    
+    window->input = input_create(arena);
     window->size_x = size_x;
     window->size_y = size_y;
     window->pos_x  = CW_USEDEFAULT;
@@ -123,9 +148,12 @@ HEADER_IMPLEMENTATION Window *renderer_window_create(Arena *arena, const char *t
 
 HEADER_IMPLEMENTATION void renderer_window_poll_events(Window *window)
 {
+    for (i32 i = 0; i < 256; ++i) {
+        window->input->keys[i].was_down = window->input->keys[i].is_down;
+    }
     while (PeekMessage(&window->message, NULL, 0, 0, PM_REMOVE)) {
         if (window->message.message == WM_QUIT) {
-            window->should_quit = 1;
+            window->should_quit = true;
         }
         TranslateMessage(&window->message);
         DispatchMessage(&window->message);
@@ -194,12 +222,12 @@ HEADER_IMPLEMENTATION void renderer_d2d_init(Window *window)
 
     hr = IDWriteFactory_CreateTextFormat(
         window->dwrite_factory,
-        L"Segoe UI",
+        L"Segoe UI", // NOTE(Giovanni): Allow font changing, setting default font???
         NULL,
         DWRITE_FONT_WEIGHT_NORMAL,
         DWRITE_FONT_STYLE_NORMAL,
         DWRITE_FONT_STRETCH_NORMAL,
-        18.0f,
+        18.0f,     // NOTE(Giovanni): Allow font size changing
         L"en-us",
         &window->text_format
     );

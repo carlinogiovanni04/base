@@ -54,10 +54,10 @@ debugger_show_disasm=1
 debugger_show_profiler=0
 
 [TABS]
-tab=include\arena.h|5|0|0|0|0
+tab=include\arena.h|0|15|87|0|0
 tab=include\string8.h|55|8|13|0|-1
-tab=examples\example.c|10|4|0|0|-1
-tab=include\memory.h|3|20|0|0|-1
-tab=build.bat|2|171|0|0|-1
-tab=vendor\c_d2d_dwrite\cd2d.h|3944|0|3945|0|-1
-tab=include\renderer.h|251|0|229|1|-1
+tab=examples\example.c|17|41|0|0|-1
+tab=include\memory.h|4|0|0|0|-1
+tab=build.bat|2|101|0|0|-1
+tab=include\renderer.h|81|29|115|0|-1
+tab=include\input.h|24|17|0|1|-1
