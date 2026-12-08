@@ -14,7 +14,7 @@ typedef struct{
     InputKey keys[256];
 } Input;
 
-Input *input_create(Arena *arena)
+HEADER_IMPLEMENTATION Input *input_create(Arena *arena)
 {
     Input *input = arena_push(arena, sizeof(Input));
     for (i32 i = 0; i < 256; ++i) {
@@ -25,15 +25,15 @@ Input *input_create(Arena *arena)
     return input;
 }
 
-static inline b32 input_key_down(Input *input, i32 vk) {
+HEADER_IMPLEMENTATION b32 input_key_down(Input *input, i32 vk) {
     return input->keys[vk].is_down;
 }
 
-static inline b32 input_key_pressed(Input *input, i32 vk) {
+HEADER_IMPLEMENTATION b32 input_key_pressed(Input *input, i32 vk) {
     return input->keys[vk].is_down && !input->keys[vk].was_down;
 }
 
-static inline b32 input_key_released(Input *input, i32 vk) {
+HEADER_IMPLEMENTATION b32 input_key_released(Input *input, i32 vk) {
     return !input->keys[vk].is_down && input->keys[vk].was_down;
 }
 

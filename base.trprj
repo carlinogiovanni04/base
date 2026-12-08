@@ -60,4 +60,4 @@ tab=examples\example.c|17|41|0|0|-1
 tab=include\memory.h|4|0|0|0|-1
 tab=build.bat|2|101|0|0|-1
 tab=include\renderer.h|81|29|115|0|-1
-tab=include\input.h|24|17|0|1|-1
+tab=include\input.h|35|21|9|1|-1
