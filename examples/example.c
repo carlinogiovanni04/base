@@ -15,12 +15,12 @@ int main(void)
         
         renderer_window_poll_events(window);
         
-        if(input_key_down(window->input, VK_ESCAPE))  { PostQuitMessage(0); }
+        if(input_key_down(window->input->keyboard, VK_ESCAPE))  { PostQuitMessage(0); }
         
         renderer_draw_begin(window, (Color){ 0.10f, 0.11f, 0.14f, 1.0f });
     
-        renderer_draw_rectangle(window, 40.0f, 40.0f, 280.0f, 64.0f, 8.0f, (Color){ 0.20f, 0.45f, 0.85f, 1.0f });
-        renderer_draw_text(window, "Click Me", 56.0f, 58.0f, 248.0f, 32.0f, (Color){ 1.0f, 1.0f, 1.0f, 1.0f });
+        //renderer_draw_rectangle(window, 40.0f, 40.0f, 280.0f, 64.0f, 8.0f, (Color){ 0.20f, 0.45f, 0.85f, 1.0f });
+        //renderer_draw_text(window, "Click Me", 56.0f, 58.0f, 248.0f, 32.0f, (Color){ 1.0f, 1.0f, 1.0f, 1.0f });
     
         renderer_draw_end(window);
     }

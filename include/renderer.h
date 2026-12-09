@@ -64,44 +64,92 @@ static LRESULT CALLBACK window_procedure(HWND hwnd, UINT uMsg, WPARAM wParam, LP
     LRESULT result = 0;
     switch(uMsg) 
     {
+       case WM_MOUSEMOVE: {
+            window->input->mouse->x = GET_X_LPARAM(lParam);
+            window->input->mouse->y = GET_Y_LPARAM(lParam);
+        } break;
         
-       case WM_SYSKEYDOWN:
-       case WM_SYSKEYUP:
-       case WM_KEYDOWN:
-       case WM_KEYUP: {
-           u32 vk_code = (u32)wParam;
-           b32 was_down = ((lParam & (1 << 30)) != 0);
-           b32 is_down  = ((lParam & (1 << 31)) == 0);
-       
-           if (was_down != is_down && vk_code < 256) {
-               window->input->keys[vk_code].is_down = is_down;
-           }
-       } break;
+        case WM_MOUSEWHEEL: {
+            // NOTE(Giovanni): Accumulate delta in case multiple wheel messages arrive in one frame
+            window->input->mouse->wheel_delta += GET_WHEEL_DELTA_WPARAM(wParam);
+        } break;
         
-       case WM_KILLFOCUS: {
-           // Clear held keys
-           for (i32 i = 0; i < 256; ++i) {
-               window->input->keys[i].is_down = 0;
-           }
-       } break;
+        case WM_LBUTTONDOWN: {
+            window->input->mouse->buttons[MOUSE_LEFT].is_down = true;
+            SetCapture(hwnd); // NOTE(Giovanni): keeps tracking if dragged outside window
+        } break;
+        case WM_LBUTTONUP: {
+            window->input->mouse->buttons[MOUSE_LEFT].is_down = false;
+            ReleaseCapture();
+        } break;
         
+        case WM_RBUTTONDOWN: {
+            window->input->mouse->buttons[MOUSE_RIGHT].is_down = true;
+        } break;
+        case WM_RBUTTONUP: {
+            window->input->mouse->buttons[MOUSE_RIGHT].is_down = false;
+        } break;
         
-       case WM_DESTROY: { PostQuitMessage(0); break; }   
-       case WM_SIZE: {
+        case WM_MBUTTONDOWN: {
+            window->input->mouse->buttons[MOUSE_MIDDLE].is_down = true;
+        } break;
+        case WM_MBUTTONUP: {
+            window->input->mouse->buttons[MOUSE_MIDDLE].is_down = false;
+        } break;
+        
+        case WM_XBUTTONDOWN: {
+            u32 button = GET_XBUTTON_WPARAM(wParam);
+            if (button == XBUTTON1) window->input->mouse->buttons[MOUSE_X1].is_down = true;
+            if (button == XBUTTON2) window->input->mouse->buttons[MOUSE_X2].is_down = true;
+            return TRUE;
+        } break;
+        case WM_XBUTTONUP: {
+            u32 button = GET_XBUTTON_WPARAM(wParam);
+            if (button == XBUTTON1) window->input->mouse->buttons[MOUSE_X1].is_down = false;
+            if (button == XBUTTON2) window->input->mouse->buttons[MOUSE_X2].is_down = false;
+            return TRUE;
+        } break;
+        
+        case WM_CAPTURECHANGED:
+        case WM_KILLFOCUS: {
+            // NOTE(Giovanni): Clear held inputs if window loses focus (e.g. Alt-Tab)
+            for (i32 i = 0; i < MOUSE_BUTTON_COUNT; ++i) {
+                window->input->mouse->buttons[i].is_down = false;
+            }
+            for (i32 i = 0; i < 256; ++i) {
+                window->input->keyboard->keys[i].is_down = false;
+            }
+        } break;
+        
+        case WM_SYSKEYDOWN:
+        case WM_SYSKEYUP:
+        case WM_KEYDOWN:
+        case WM_KEYUP: {
+            u32 vk_code = (u32)wParam;
+            b32 was_down = ((lParam & (1 << 30)) != 0);
+            b32 is_down  = ((lParam & (1 << 31)) == 0);
+        
+            if (was_down != is_down && vk_code < 256) {
+                window->input->keyboard->keys[vk_code].is_down = is_down;
+            }
+        } break;
+        
+        case WM_DESTROY: { PostQuitMessage(0); break; }   
+        case WM_SIZE: {
             if (window) {
                 window->size_x = GET_X_LPARAM(lParam);
                 window->size_y = GET_Y_LPARAM(lParam);
             }
-       } break;
-       case WM_MOVE: {
+        } break;
+        case WM_MOVE: {
             if (window) {
                 window->pos_x = GET_X_LPARAM(lParam);
                 window->pos_y = GET_Y_LPARAM(lParam);
             }
         } break;
-       default:
+        default:
           result = DefWindowProc(hwnd, uMsg, wParam, lParam);
-       break;
+        break;
     }
     
     return result;
@@ -149,7 +197,7 @@ HEADER_IMPLEMENTATION Window *renderer_window_create(Arena *arena, const char *t
 HEADER_IMPLEMENTATION void renderer_window_poll_events(Window *window)
 {
     for (i32 i = 0; i < 256; ++i) {
-        window->input->keys[i].was_down = window->input->keys[i].is_down;
+        window->input->keyboard->keys[i].was_down = window->input->keyboard->keys[i].is_down;
     }
     while (PeekMessage(&window->message, NULL, 0, 0, PM_REMOVE)) {
         if (window->message.message == WM_QUIT) {
