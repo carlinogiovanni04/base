@@ -45,6 +45,13 @@ typedef struct {
 } Color;
 
 
+typedef enum {
+    TEXT_ALIGN_LEFT,
+    TEXT_ALIGN_CENTER,
+    TEXT_ALIGN_RIGHT
+} TextAlign;
+
+
 static const GUID MY_IID_IDWriteFactory = {
     0xb859ee5a, 0xd838, 0x4b5b, { 0xa2, 0xe8, 0x1a, 0xdc, 0x7d, 0x93, 0xdb, 0x48 }
 };
@@ -333,6 +340,42 @@ HEADER_IMPLEMENTATION void renderer_draw_text(Window *window, const char *text, 
     wchar_t wide_buf[1024];
     i32 wide_len = MultiByteToWideChar(CP_UTF8, 0, text, -1, wide_buf, 1024);
     if (wide_len <= 1) return; // Nothing to draw (excludes null terminator)
+
+    D2D1_COLOR_F d2d_color = { color.r, color.g, color.b, color.a };
+    ID2D1SolidColorBrush_SetColor(window->brush, &d2d_color);
+
+    D2D1_RECT_F layout_rect = { x, y, x + max_width, y + max_height };
+    ID2D1HwndRenderTarget_DrawText(
+        window->render_target,
+        wide_buf,
+        (UINT32)(wide_len - 1),
+        window->text_format,
+        &layout_rect,
+        (ID2D1Brush *)window->brush,
+        D2D1_DRAW_TEXT_OPTIONS_CLIP,
+        DWRITE_MEASURING_MODE_NATURAL
+    );
+}
+
+HEADER_IMPLEMENTATION void renderer_draw_text_aligned(
+    Window *window, const char *text, 
+    f32 x, f32 y, f32 max_width, f32 max_height, 
+    Color color, TextAlign align)
+{
+    if (!text || !text[0]) return;
+
+    wchar_t wide_buf[1024];
+    i32 wide_len = MultiByteToWideChar(CP_UTF8, 0, text, -1, wide_buf, 1024);
+    if (wide_len <= 1) return;
+
+    // Horizontal alignment
+    DWRITE_TEXT_ALIGNMENT dwrite_align = DWRITE_TEXT_ALIGNMENT_LEADING;
+    if (align == TEXT_ALIGN_CENTER) dwrite_align = DWRITE_TEXT_ALIGNMENT_CENTER;
+    else if (align == TEXT_ALIGN_RIGHT) dwrite_align = DWRITE_TEXT_ALIGNMENT_TRAILING;
+
+    IDWriteTextFormat_SetTextAlignment(window->text_format, dwrite_align);
+    // Vertical centering inside layout_rect
+    IDWriteTextFormat_SetParagraphAlignment(window->text_format, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
     D2D1_COLOR_F d2d_color = { color.r, color.g, color.b, color.a };
     ID2D1SolidColorBrush_SetColor(window->brush, &d2d_color);
