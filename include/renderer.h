@@ -219,7 +219,7 @@ HEADER_IMPLEMENTATION void renderer_window_resize(Window *window, i32 size_x, i3
 }
 
 
-HEADER_IMPLEMENTATION void renderer_d2d_init(Window *window)
+HEADER_IMPLEMENTATION void renderer_init(Window *window)
 {
     HRESULT hr = D2D1CreateFactory(
         D2D1_FACTORY_TYPE_SINGLE_THREADED,

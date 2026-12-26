@@ -10,7 +10,7 @@ int main(void)
 
     b32 resized = false;
     
-    renderer_d2d_init(window); 
+    renderer_init(window); 
     while (!renderer_window_should_quit(window)) {
         
         renderer_window_poll_events(window);

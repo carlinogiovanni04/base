@@ -34,8 +34,8 @@ file=include\types.h|1|0|1
 
 [WORKSPACE]
 file_browser_visible=1
-window_width=3440
-window_height=1377
+window_width=1920
+window_height=1017
 active_tab=4
 split_type=0
 split_ratio=0.500000
@@ -54,8 +54,8 @@ debugger_show_disasm=1
 debugger_show_profiler=0
 
 [TABS]
-tab=examples\example.c|17|49|0|0|0
-tab=include\memory.h|4|0|0|0|-1
+tab=examples\example.c|12|12|0|0|0
+tab=include\memory.h|27|6|0|0|-1
 tab=build.bat|2|101|0|0|-1
-tab=include\renderer.h|199|77|187|0|-1
-tab=include\input.h|16|15|0|1|-1
+tab=include\input.h|7|11|0|0|-1
+tab=include\renderer.h|337|10|322|1|-1
