@@ -87,7 +87,9 @@ static LRESULT CALLBACK window_procedure(HWND hwnd, UINT uMsg, WPARAM wParam, LP
         } break;
         case WM_LBUTTONUP: {
             window->input->mouse->buttons[MOUSE_LEFT].is_down = false;
-            ReleaseCapture();
+            if (GetCapture() == hwnd) {
+                ReleaseCapture();
+            }
         } break;
         
         case WM_RBUTTONDOWN: {
@@ -203,9 +205,18 @@ HEADER_IMPLEMENTATION Window *renderer_window_create(Arena *arena, const char *t
 
 HEADER_IMPLEMENTATION void renderer_window_poll_events(Window *window)
 {
+    Input *input = window->input;
+
     for (i32 i = 0; i < 256; ++i) {
-        window->input->keyboard->keys[i].was_down = window->input->keyboard->keys[i].is_down;
+        input->keyboard->keys[i].was_down = input->keyboard->keys[i].is_down;
     }
+    for (i32 i = 0; i < MOUSE_BUTTON_COUNT; ++i) {
+        input->mouse->buttons[i].was_down = input->mouse->buttons[i].is_down;
+    }
+    input->mouse->dx = 0;
+    input->mouse->dy = 0;
+    input->mouse->wheel_delta = 0;
+
     while (PeekMessage(&window->message, NULL, 0, 0, PM_REMOVE)) {
         if (window->message.message == WM_QUIT) {
             window->should_quit = true;
