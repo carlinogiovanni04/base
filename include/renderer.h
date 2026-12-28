@@ -57,5 +57,8 @@ void renderer_draw_end(Window *window);
 void renderer_draw_rectangle(Window *window, f32 x, f32 y, f32 width, f32 height, f32 radius, Color color);
 void renderer_draw_text(Window *window, const char *text, f32 x, f32 y, f32 max_width, f32 max_height, Color color);
 void renderer_draw_text_aligned(Window *window, const char *text, f32 x, f32 y, f32 max_width, f32 max_height, Color color, TextAlign align);
+Color renderer_color_from_hex(u32 hex);
+u32 renderer_color_to_hex(Color color);
+
 
 #endif // RENDERER_H
