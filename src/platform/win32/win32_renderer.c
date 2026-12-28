@@ -1,5 +1,22 @@
 #include "renderer.h"
 
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+#include <Windowsx.h>
+
+
+// NOTE(Giovanni) THANKS Martins Mozeiko
+// https://github.com/mmozeiko/c_d2d_dwrite
+//
+#include "cd2d.h"
+#include "cdwrite.h"
+
+
 static const GUID MY_IID_IDWriteFactory = {
     0xb859ee5a, 0xd838, 0x4b5b, { 0xa2, 0xe8, 0x1a, 0xdc, 0x7d, 0x93, 0xdb, 0x48 }
 };

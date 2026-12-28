@@ -1,4 +1,5 @@
 #include "arena.h"
+#include "memory.h"
 
 Arena *arena_create(u64 size)
 {
@@ -77,8 +78,8 @@ void arena_debug_print_info(Arena *arena)
     ASSERT(arena->memory);
     
     PRINTF("--- Arena Info for arena %p ---\n", &arena);
-    PRINTF("POSITION = %lld\n", arena->position);
-    PRINTF("CAPACITY = %lld\n", arena->capacity);
+    PRINTF("POSITION = %lu\n", arena->position);
+    PRINTF("CAPACITY = %lu\n", arena->capacity);
     PRINTF("-------------------------------\n");
 }
 

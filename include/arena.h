@@ -2,7 +2,6 @@
 #define ARENA_H
 
 #include "types.h"
-#include "memory.h"
 
 #define ARENA_DEFAULT_ALIGN (2 * sizeof(void *)) 
 

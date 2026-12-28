@@ -1,29 +1,20 @@
 #ifndef RENDERER_H
 #define RENDERER_H
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <Windows.h>
-#include <Windowsx.h>
-
 #include "arena.h"
 #include "memory.h"
 #include "input.h"
 
-// NOTE(Giovanni) THANKS Martins Mozeiko
-// https://github.com/mmozeiko/c_d2d_dwrite
-//
-#include "cd2d.h"
-#include "cdwrite.h"
-
 typedef struct
 {
-    MSG  message;
-    HWND handle;
+
+
+    void *handle; 	// Points to SDL_Window on Linux
+	                // Points to HWND on Windows
+
+    void *renderer; // Points to SDL_Renderer on Linux
+                    // NULLPTR on Windows
+    
     i32 size_x;
     i32 size_y;
     i32 pos_x;
@@ -31,12 +22,18 @@ typedef struct
     b32 should_quit;
     Input *input;
     
-    // Direct2D / DirectWrite state
-    ID2D1Factory          *d2d_factory;
-    ID2D1HwndRenderTarget *render_target;
-    ID2D1SolidColorBrush  *brush;
-    IDWriteFactory        *dwrite_factory;
-    IDWriteTextFormat     *text_format;
+    // Win32 / Direct2D / DirectWrite state
+    // Used only by the Win32 layer
+    void *message;
+    void *d2d_factory;
+    void *render_target;
+    void *brush;
+    void *dwrite_factory;
+    void *text_format;
+
+    // Linux / SDL3_ttf state
+    // Used only by the Linux layer
+    void *font;
 } Window;
 
 // NOTE(Giovanni): move to math or utils
