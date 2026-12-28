@@ -9,8 +9,8 @@ typedef struct {
     u64 length;
 } String8;
 
-#define STR_LIT(s) ((String8){ .data = (u8 *)(s), .length = sizeof(s) - 1 })
-#define STR_FMT(s) (int)(s).length, (char *)(s).data
+#define STR8_LIT(s) ((String8){ .data = (u8 *)(s), .length = sizeof(s) - 1 })
+#define STR8_FMT(s) (int)(s).length, (char *)(s).data
 
 String8 string8_create(const char *c_string);
 String8 string8_slice(String8 s, u64 start, u64 end);
