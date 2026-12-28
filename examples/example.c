@@ -3,7 +3,7 @@
 #include "renderer.h"
 #include "input.h"
 
-int main(void)
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
     Arena *arena = arena_create(GB(1));
     Window *window = renderer_window_create(arena, "Hellope!", 3440, 1440);

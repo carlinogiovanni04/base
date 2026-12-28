@@ -43,7 +43,7 @@ typedef uintptr_t uptr;
 
 // NOTE(Giovanni):
 // These are temporary macros, they are necessary due to the lack of a good
-// and safe printf system in C, instead of renaming every printf/fprintf call to 
+// and safe printf system in C, instead of renaming every printf/fprintf call to
 // my_printf/my_fprintf when I implement it, I will just create a macro and use it.
 // the macro just calls the C's stdlib versions  for now...
 #define PRINTF  printf
@@ -54,13 +54,13 @@ typedef uintptr_t uptr;
 #define DEBUG_BREAK() __debugbreak()
 #define ASSERT(expr) \
 do { \
-if (!(expr)) { \
-FPRINTF(stderr, "Assertion failed: (%s), function %s, file %s, line %d.\n", \
+    if (!(expr)) { \
+        FPRINTF(stderr, "Assertion failed: (%s), function %s, file %s, line %d.\n", \
 #expr, __func__, __FILE__, __LINE__); \
-FFLUSH(stderr); \
-DEBUG_BREAK(); \
-abort(); \
-} \
+        FFLUSH(stderr); \
+        DEBUG_BREAK(); \
+        abort(); \
+    } \
 } while (0)
 #else
 #define DEBUG_BREAK() ((void)0)
