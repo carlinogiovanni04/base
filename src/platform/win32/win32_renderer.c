@@ -21,6 +21,29 @@ static const GUID MY_IID_IDWriteFactory = {
     0xb859ee5a, 0xd838, 0x4b5b, { 0xa2, 0xe8, 0x1a, 0xdc, 0x7d, 0x93, 0xdb, 0x48 }
 };
 
+static KeyboardScancode win32_vk_to_scancode(WPARAM wParam, LPARAM lParam)
+{
+    UINT scan = MapVirtualKey((UINT)wParam, MAPVK_VK_TO_VSC);
+    b32 is_extended = (lParam & (1 << 24)) != 0;
+
+    switch (wParam) {
+        case VK_LEFT:   return SCANCODE_LEFT;
+        case VK_RIGHT:  return SCANCODE_RIGHT;
+        case VK_UP:     return SCANCODE_UP;
+        case VK_DOWN:   return SCANCODE_DOWN;
+        case VK_DELETE: return SCANCODE_DELETE;
+        case VK_INSERT: return SCANCODE_INSERT;
+        case VK_HOME:   return SCANCODE_HOME;
+        case VK_END:    return SCANCODE_END;
+        case VK_PRIOR:  return SCANCODE_PAGEUP;
+        case VK_NEXT:   return SCANCODE_PAGEDOWN;
+        case VK_RETURN: return is_extended ? SCANCODE_KP_ENTER : SCANCODE_ENTER;
+        case VK_DIVIDE: return SCANCODE_KP_DIVIDE;
+        case VK_NUMLOCK:return SCANCODE_KP_NUMLOCK;
+        default:        return (KeyboardScancode)scan;
+    }
+}
+
 static LRESULT CALLBACK window_procedure(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     Window *window = NULL;
@@ -36,11 +59,14 @@ static LRESULT CALLBACK window_procedure(HWND hwnd, UINT uMsg, WPARAM wParam, LP
     LRESULT result = 0;
     switch(uMsg) 
     {
-       case WM_MOUSEMOVE: {
-            window->input->mouse->x = GET_X_LPARAM(lParam);
-            window->input->mouse->y = GET_Y_LPARAM(lParam);
+        case WM_MOUSEMOVE: {
+            i32 new_x = GET_X_LPARAM(lParam);
+            i32 new_y = GET_Y_LPARAM(lParam);
+            window->input->mouse->dx += new_x - window->input->mouse->x;
+            window->input->mouse->dy += new_y - window->input->mouse->y;
+            window->input->mouse->x = new_x;
+            window->input->mouse->y = new_y;
         } break;
-        
         case WM_MOUSEWHEEL: {
             // NOTE(Giovanni): Accumulate delta in case multiple wheel messages arrive in one frame
             window->input->mouse->wheel_delta += GET_WHEEL_DELTA_WPARAM(wParam);
@@ -99,12 +125,11 @@ static LRESULT CALLBACK window_procedure(HWND hwnd, UINT uMsg, WPARAM wParam, LP
         case WM_SYSKEYUP:
         case WM_KEYDOWN:
         case WM_KEYUP: {
-            u32 vk_code = (u32)wParam;
-            b32 was_down = ((lParam & (1 << 30)) != 0);
-            b32 is_down  = ((lParam & (1 << 31)) == 0);
-        
-            if (was_down != is_down && vk_code < 256) {
-                window->input->keyboard->keys[vk_code].is_down = is_down;
+            KeyboardScancode sc = win32_vk_to_scancode(wParam, lParam);
+            b32 is_down = (uMsg == WM_KEYDOWN || uMsg == WM_SYSKEYDOWN);
+
+            if ((u32)sc < 256) {
+                window->input->keyboard->keys[sc].is_down = is_down;
             }
         } break;
         
@@ -113,6 +138,11 @@ static LRESULT CALLBACK window_procedure(HWND hwnd, UINT uMsg, WPARAM wParam, LP
             if (window) {
                 window->size_x = GET_X_LPARAM(lParam);
                 window->size_y = GET_Y_LPARAM(lParam);
+
+                if (window->render_target && window->size_x > 0 && window->size_y > 0) {
+                    D2D1_SIZE_U pixel_size = { (UINT32)window->size_x, (UINT32)window->size_y };
+                    ID2D1HwndRenderTarget_Resize((ID2D1HwndRenderTarget *)window->render_target, &pixel_size);
+                }
             }
         } break;
         case WM_MOVE: {
@@ -143,6 +173,9 @@ Window *renderer_window_create(Arena *arena, const char *title, i32 size_x, i32 
     
     Window *window = (Window *)arena_push(arena, sizeof(Window));
     memory_zero(window, sizeof(Window));
+
+    window->message = arena_push(arena, sizeof(MSG));
+    memory_zero(window->message, sizeof(MSG));
     
     window->input = input_create(arena);
     window->size_x = size_x;
@@ -181,14 +214,14 @@ void renderer_window_poll_events(Window *window)
     input->mouse->dx = 0;
     input->mouse->dy = 0;
     input->mouse->wheel_delta = 0;
-
-    while (PeekMessage(&window->message, NULL, 0, 0, PM_REMOVE)) {
-        if (window->message.message == WM_QUIT) {
+    LPMSG msg = (LPMSG)window->message;
+    while (msg != NULL && PeekMessage(msg, NULL, 0, 0, PM_REMOVE)) {
+        if (msg->message == WM_QUIT) {
             window->should_quit = true;
         }
-        TranslateMessage(&window->message);
-        DispatchMessage(&window->message);
-    }
+        TranslateMessage(msg);
+        DispatchMessage(msg);
+    }    
 }
 
 b32 renderer_window_should_quit(Window *window)
@@ -227,32 +260,39 @@ void renderer_init(Window *window)
         .presentOptions = D2D1_PRESENT_OPTIONS_NONE
     };
 
+    ID2D1HwndRenderTarget *render_target = NULL;
     hr = ID2D1Factory_CreateHwndRenderTarget(
-        window->d2d_factory,
+        (ID2D1Factory *)window->d2d_factory,
         &rt_props,
         &hwnd_props,
-        &window->render_target
+        &render_target
     );
     ASSERT(SUCCEEDED(hr));
+    window->render_target = render_target;
 
+    ID2D1SolidColorBrush *brush = NULL;
     D2D1_COLOR_F white = { 1.0f, 1.0f, 1.0f, 1.0f };
     hr = ID2D1HwndRenderTarget_CreateSolidColorBrush(
-        window->render_target,
+        render_target,
         &white,
         NULL,
-        &window->brush
+        &brush
     );
     ASSERT(SUCCEEDED(hr));
+    window->brush = brush;
 
+    IDWriteFactory *dwrite_factory = NULL;
     hr = DWriteCreateFactory(
         DWRITE_FACTORY_TYPE_SHARED,
         &MY_IID_IDWriteFactory,
-        (IUnknown **)&window->dwrite_factory
+        (IUnknown **)&dwrite_factory
     );
     ASSERT(SUCCEEDED(hr));
+    window->dwrite_factory = dwrite_factory;
 
+    IDWriteTextFormat *text_format = NULL;
     hr = IDWriteFactory_CreateTextFormat(
-        window->dwrite_factory,
+        dwrite_factory,
         L"Segoe UI", // NOTE(Giovanni): Allow font changing, setting default font???
         NULL,
         DWRITE_FONT_WEIGHT_NORMAL,
@@ -260,53 +300,84 @@ void renderer_init(Window *window)
         DWRITE_FONT_STRETCH_NORMAL,
         18.0f,     // NOTE(Giovanni): Allow font size changing
         L"en-us",
-        &window->text_format
+        &text_format
     );
     ASSERT(SUCCEEDED(hr));
+    window->text_format = text_format;
 }
+
 
 void renderer_draw_begin(Window *window, Color clear_color)
 {
-    ID2D1HwndRenderTarget_BeginDraw(window->render_target);
+    ID2D1HwndRenderTarget *rt = (ID2D1HwndRenderTarget *)window->render_target;
+    ID2D1HwndRenderTarget_BeginDraw(rt);
     D2D1_COLOR_F bg = { clear_color.r, clear_color.g, clear_color.b, clear_color.a };
-    ID2D1HwndRenderTarget_Clear(window->render_target, &bg);
+    ID2D1HwndRenderTarget_Clear(rt, &bg);
 }
+
 
 void renderer_draw_end(Window *window)
 {
-    HRESULT hr = ID2D1HwndRenderTarget_EndDraw(window->render_target, NULL, NULL);
+    HRESULT hr = ID2D1HwndRenderTarget_EndDraw((ID2D1HwndRenderTarget *)window->render_target, NULL, NULL);
+
     if (hr == D2DERR_RECREATE_TARGET) {
-        ID2D1SolidColorBrush_Release(window->brush);
-        ID2D1HwndRenderTarget_Release(window->render_target);
+        ID2D1SolidColorBrush_Release((ID2D1SolidColorBrush *)window->brush);
+        ID2D1HwndRenderTarget_Release((ID2D1HwndRenderTarget *)window->render_target);
+        window->brush = NULL;
+        window->render_target = NULL;
 
         D2D1_RENDER_TARGET_PROPERTIES rt_props = {
             .type        = D2D1_RENDER_TARGET_TYPE_DEFAULT,
             .pixelFormat = { DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_UNKNOWN },
+            .dpiX        = 0.0f,
+            .dpiY        = 0.0f,
+            .usage       = D2D1_RENDER_TARGET_USAGE_NONE,
             .minLevel    = D2D1_FEATURE_LEVEL_DEFAULT
         };
+
         D2D1_HWND_RENDER_TARGET_PROPERTIES hwnd_props = {
             .hwnd           = window->handle,
             .pixelSize      = { (UINT32)window->size_x, (UINT32)window->size_y },
             .presentOptions = D2D1_PRESENT_OPTIONS_NONE
         };
-        ID2D1Factory_CreateHwndRenderTarget(window->d2d_factory, &rt_props, &hwnd_props, &window->render_target);
 
+        ID2D1HwndRenderTarget *render_target = NULL;
+        hr = ID2D1Factory_CreateHwndRenderTarget(
+            (ID2D1Factory *)window->d2d_factory,
+            &rt_props,
+            &hwnd_props,
+            &render_target
+        );
+        ASSERT(SUCCEEDED(hr));
+        window->render_target = render_target;
+
+        ID2D1SolidColorBrush *brush = NULL;
         D2D1_COLOR_F white = { 1.0f, 1.0f, 1.0f, 1.0f };
-        ID2D1HwndRenderTarget_CreateSolidColorBrush(window->render_target, &white, NULL, &window->brush);
+        hr = ID2D1HwndRenderTarget_CreateSolidColorBrush(
+            render_target,
+            &white,
+            NULL,
+            &brush
+        );
+        ASSERT(SUCCEEDED(hr));
+        window->brush = brush;
     }
 }
 
 void renderer_draw_rectangle(Window *window, f32 x, f32 y, f32 width, f32 height, f32 radius, Color color)
 {
+    ID2D1HwndRenderTarget *rt = (ID2D1HwndRenderTarget *)window->render_target;
+    ID2D1SolidColorBrush *brush = (ID2D1SolidColorBrush *)window->brush;
+
     D2D1_COLOR_F d2d_color = { color.r, color.g, color.b, color.a };
-    ID2D1SolidColorBrush_SetColor(window->brush, &d2d_color);
+    ID2D1SolidColorBrush_SetColor(brush, &d2d_color);
 
     D2D1_RECT_F rect = { x, y, x + width, y + height };
     if (radius > 0.0f) {
         D2D1_ROUNDED_RECT rounded = { rect, radius, radius };
-        ID2D1HwndRenderTarget_FillRoundedRectangle(window->render_target, &rounded, (ID2D1Brush *)window->brush);
+        ID2D1HwndRenderTarget_FillRoundedRectangle(rt, &rounded, (ID2D1Brush *)brush);
     } else {
-        ID2D1HwndRenderTarget_FillRectangle(window->render_target, &rect, (ID2D1Brush *)window->brush);
+        ID2D1HwndRenderTarget_FillRectangle(rt, &rect, (ID2D1Brush *)brush);
     }
 }
 
@@ -316,19 +387,23 @@ void renderer_draw_text(Window *window, const char *text, f32 x, f32 y, f32 max_
 
     wchar_t wide_buf[1024];
     i32 wide_len = MultiByteToWideChar(CP_UTF8, 0, text, -1, wide_buf, 1024);
-    if (wide_len <= 1) return; // Nothing to draw (excludes null terminator)
+    if (wide_len <= 1) return;
+
+    ID2D1HwndRenderTarget *rt = (ID2D1HwndRenderTarget *)window->render_target;
+    ID2D1SolidColorBrush *brush = (ID2D1SolidColorBrush *)window->brush;
+    IDWriteTextFormat *fmt = (IDWriteTextFormat *)window->text_format;
 
     D2D1_COLOR_F d2d_color = { color.r, color.g, color.b, color.a };
-    ID2D1SolidColorBrush_SetColor(window->brush, &d2d_color);
+    ID2D1SolidColorBrush_SetColor(brush, &d2d_color);
 
     D2D1_RECT_F layout_rect = { x, y, x + max_width, y + max_height };
     ID2D1HwndRenderTarget_DrawText(
-        window->render_target,
+        rt,
         wide_buf,
         (UINT32)(wide_len - 1),
-        window->text_format,
+        fmt,
         &layout_rect,
-        (ID2D1Brush *)window->brush,
+        (ID2D1Brush *)brush,
         D2D1_DRAW_TEXT_OPTIONS_CLIP,
         DWRITE_MEASURING_MODE_NATURAL
     );
@@ -342,26 +417,28 @@ void renderer_draw_text_aligned(Window *window, const char *text, f32 x, f32 y, 
     i32 wide_len = MultiByteToWideChar(CP_UTF8, 0, text, -1, wide_buf, 1024);
     if (wide_len <= 1) return;
 
-    // Horizontal alignment
+    ID2D1HwndRenderTarget *rt = (ID2D1HwndRenderTarget *)window->render_target;
+    ID2D1SolidColorBrush *brush = (ID2D1SolidColorBrush *)window->brush;
+    IDWriteTextFormat *fmt = (IDWriteTextFormat *)window->text_format;
+
     DWRITE_TEXT_ALIGNMENT dwrite_align = DWRITE_TEXT_ALIGNMENT_LEADING;
     if (align == TEXT_ALIGN_CENTER) dwrite_align = DWRITE_TEXT_ALIGNMENT_CENTER;
     else if (align == TEXT_ALIGN_RIGHT) dwrite_align = DWRITE_TEXT_ALIGNMENT_TRAILING;
 
-    IDWriteTextFormat_SetTextAlignment(window->text_format, dwrite_align);
-    // Vertical centering inside layout_rect
-    IDWriteTextFormat_SetParagraphAlignment(window->text_format, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    IDWriteTextFormat_SetTextAlignment(fmt, dwrite_align);
+    IDWriteTextFormat_SetParagraphAlignment(fmt, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
     D2D1_COLOR_F d2d_color = { color.r, color.g, color.b, color.a };
-    ID2D1SolidColorBrush_SetColor(window->brush, &d2d_color);
+    ID2D1SolidColorBrush_SetColor(brush, &d2d_color);
 
     D2D1_RECT_F layout_rect = { x, y, x + max_width, y + max_height };
     ID2D1HwndRenderTarget_DrawText(
-        window->render_target,
+        rt,
         wide_buf,
         (UINT32)(wide_len - 1),
-        window->text_format,
+        fmt,
         &layout_rect,
-        (ID2D1Brush *)window->brush,
+        (ID2D1Brush *)brush,
         D2D1_DRAW_TEXT_OPTIONS_CLIP,
         DWRITE_MEASURING_MODE_NATURAL
     );

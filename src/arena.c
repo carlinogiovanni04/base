@@ -68,8 +68,8 @@ void arena_debug_print_info(Arena *arena)
     ASSERT(arena->memory);
     
     PRINTF("--- Arena Info for arena %p ---\n", &arena);
-    PRINTF("POSITION = %lu\n", arena->position);
-    PRINTF("CAPACITY = %lu\n", arena->capacity);
+    PRINTF("POSITION = %zu\n", arena->position);
+    PRINTF("CAPACITY = %zu\n", arena->capacity);
     PRINTF("-------------------------------\n");
 }
 

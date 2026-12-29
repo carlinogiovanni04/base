@@ -15,7 +15,9 @@ int main(void)
         
         renderer_window_poll_events(window);
         
-        if(input_key_down(window->input->keyboard, SCANCODE_ESCAPE))  { exit(0); }
+        if(input_key_down(window->input->keyboard, SCANCODE_ESCAPE))  { 
+            exit(0); 
+        }
         
         renderer_draw_begin(window, (Color){ 0.10f, 0.11f, 0.14f, 1.0f });
     
