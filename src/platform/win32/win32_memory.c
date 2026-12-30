@@ -4,7 +4,7 @@
 
 static MemoryBlock *allocation_list = NULL;
 
-void *memory_alloc(usize size)
+void *__internal_memory_alloc(usize size, const char* file, int line)
 {
     ASSERT(size > 0);
     void *ptr = VirtualAlloc(NULL, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
@@ -13,8 +13,8 @@ void *memory_alloc(usize size)
         if (block) {
             block->ptr = ptr;
             block->size = size;
-            block->file = __FILE__;
-            block->line = __LINE__;
+            block->file = file;
+            block->line = line;
             block->next = allocation_list;
             allocation_list = block;
         } else {
@@ -54,7 +54,6 @@ void memory_zero(void *ptr, usize size)
     if (size > 0) {
         ZeroMemory(ptr, size);
     }
-    memory_alloc(size);
 }
 
 void memory_dump()

@@ -204,10 +204,10 @@ Window *renderer_window_create(Arena *arena, const char *title, i32 size_x, i32 
     (void)atom;
     
     Window *window = (Window *)arena_push(arena, sizeof(Window));
-    memory_zero(window, sizeof(Window));
+    ZeroMemory(window, sizeof(Window));
 
     window->message = arena_push(arena, sizeof(MSG));
-    memory_zero(window->message, sizeof(MSG));
+    ZeroMemory(window->message, sizeof(MSG));
     
     window->input = input_create(arena);
     window->size_x = size_x;

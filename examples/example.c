@@ -69,6 +69,7 @@ int main(void)
         renderer_draw_end(window);
     }
 
+    
     memory_dump();
     
     arena_destroy(arena);
