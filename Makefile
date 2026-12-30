@@ -4,4 +4,4 @@ OUT = bin_linux/example
 
 all:
 	@mkdir -p bin_linux
-	$(CC) $(SRC) -Iinclude -o $(OUT) -lSDL3 -lSDL3_ttf
+	$(CC) $(SRC) -Iinclude -o $(OUT) -lSDL3 -lSDL3_ttf -lm
