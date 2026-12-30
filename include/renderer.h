@@ -68,7 +68,10 @@ void renderer_init(Window *window);
 void renderer_draw_begin(Window *window, Color clear_color);
 void renderer_draw_end(Window *window);
 
-void renderer_draw_rectangle(Window *window, f32 x, f32 y, f32 width, f32 height, f32 radius, Color color);
+void renderer_draw_rectangle(Window *window, f32 x, f32 y, f32 width, f32 height, f32 radius, Color color, b32 filled);
+void renderer_draw_square(Window *window, f32 x, f32 y, f32 size, f32 radius, Color color, b32 filled);
+void renderer_draw_line(Window *window, f32 x1, f32 y1, f32 x2, f32 y2, Color color);
+void renderer_draw_circle(Window *window, f32 x, f32 y, f32 radius, Color color, b32 filled);
 
 void renderer_font_switch(Window *window, const wchar_t* font_family, f32 font_size);
 

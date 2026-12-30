@@ -447,21 +447,39 @@ void renderer_draw_end(Window *window)
     }
 }
 
-void renderer_draw_rectangle(Window *window, f32 x, f32 y, f32 width, f32 height, f32 radius, Color color)
+void renderer_draw_rectangle(Window *window, f32 x, f32 y, f32 width, f32 height, f32 radius, Color color, b32 filled)
 {
     ID2D1HwndRenderTarget *rt = (ID2D1HwndRenderTarget *)window->render_target;
     ID2D1SolidColorBrush *brush = (ID2D1SolidColorBrush *)window->brush;
 
     D2D1_COLOR_F d2d_color = { color.r, color.g, color.b, color.a };
     ID2D1SolidColorBrush_SetColor(brush, &d2d_color);
-
     D2D1_RECT_F rect = { x, y, x + width, y + height };
-    if (radius > 0.0f) {
-        D2D1_ROUNDED_RECT rounded = { rect, radius, radius };
-        ID2D1HwndRenderTarget_FillRoundedRectangle(rt, &rounded, (ID2D1Brush *)brush);
-    } else {
-        ID2D1HwndRenderTarget_FillRectangle(rt, &rect, (ID2D1Brush *)brush);
+    D2D1_ROUNDED_RECT rounded = { rect, radius, radius };
+            
+    
+    if(filled)
+    {
+        if (radius > 0.0f) {
+            ID2D1HwndRenderTarget_FillRoundedRectangle(rt, &rounded, (ID2D1Brush *)brush);
+        } else {
+            ID2D1HwndRenderTarget_FillRectangle(rt, &rect, (ID2D1Brush *)brush);
+        }
     }
+    else
+    {
+        if (radius > 0.0f) {
+            ID2D1HwndRenderTarget_DrawRoundedRectangle(rt, &rounded, (ID2D1Brush *)brush, 1.0f, 0);
+        } else {
+            ID2D1HwndRenderTarget_DrawRectangle(rt, &rect, (ID2D1Brush *)brush, 1.0f, 0);
+        }
+
+    }
+}
+
+void renderer_draw_square(Window *window, f32 x, f32 y, f32 size, f32 radius, Color color, b32 filled)
+{
+    renderer_draw_rectangle(window, x, y, size, size, radius, color, filled);
 }
 
 void renderer_draw_text(Window *window, const char *text, f32 x, f32 y, f32 max_width, f32 max_height, Color color)
@@ -525,4 +543,62 @@ void renderer_draw_text_aligned(Window *window, const char *text, f32 x, f32 y, 
         D2D1_DRAW_TEXT_OPTIONS_CLIP,
         DWRITE_MEASURING_MODE_NATURAL
     );
+}
+
+void renderer_draw_line(Window *window, f32 x1, f32 y1, f32 x2, f32 y2, Color color) {
+    ID2D1RenderTarget *rt = (ID2D1RenderTarget *)window->render_target;
+
+    ID2D1SolidColorBrush *brush =  (ID2D1SolidColorBrush *)window->brush;
+    D2D1_COLOR_F d2d_color = {color.r, color.g, color.b, color.a};
+        
+    ID2D1SolidColorBrush_SetColor(brush, &d2d_color);
+
+    
+    ID2D1RenderTarget_DrawLine(
+        rt,
+        (D2D_POINT_2F) {
+            x1, y1
+        },    
+        (D2D_POINT_2F) {
+            x2, y2
+        },
+        (ID2D1Brush *)brush,
+        1.0f, // NOTE(Giovanni): Stroke width
+        0
+    );    
+}
+
+void renderer_draw_circle(Window *window, f32 x, f32 y, f32 radius, Color color, b32 filled) {
+    ID2D1RenderTarget *rt = (ID2D1RenderTarget *)window->render_target;
+
+    ID2D1SolidColorBrush *brush = (ID2D1SolidColorBrush *)window->brush;
+    D2D1_COLOR_F d2d_color = { color.r, color.g, color.b, color.a };
+    ID2D1SolidColorBrush_SetColor(brush, &d2d_color);
+
+    D2D1_ELLIPSE ellipse = {
+        (D2D_POINT_2F) {x, y},
+        radius,
+        radius
+    };
+
+    if(filled)
+    {   
+        ID2D1RenderTarget_FillEllipse(
+            rt,
+            &ellipse,
+            (ID2D1Brush *)brush
+            );
+   
+    }
+    else
+    {
+       ID2D1RenderTarget_DrawEllipse(
+           rt,
+           &ellipse,
+           (ID2D1Brush *)brush,
+           1.0f, 
+           0
+           );
+   
+    }
 }
