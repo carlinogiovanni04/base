@@ -1,5 +1,5 @@
 CC = clang
-SRC = examples/example.c src/renderer.c src/arena.c src/platform/linux/linux_memory.c src/platform/linux/linux_renderer.c src/string8.c
+SRC = examples/example.c src/renderer.c src/arena.c src/input.c src/platform/linux/linux_memory.c src/platform/linux/linux_renderer.c src/string8.c
 OUT = bin_linux/example
 
 all:
