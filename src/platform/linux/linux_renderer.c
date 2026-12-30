@@ -243,6 +243,7 @@ void renderer_draw_end(Window *window)
 {
 	SDL_RenderPresent(window->renderer);
 }
+
 void renderer_draw_rectangle(Window *window, f32 x, f32 y, f32 width, f32 height, f32 radius, Color color)
 {
 	// TODO(Giovanni): Implement rounded corners (SDL_RenderFillRect has no radius)
@@ -314,6 +315,18 @@ void renderer_font_switch(Window *window, const wchar_t* font_family, f32 font_s
 }
 
 void renderer_window_set_visibility(Window *window, WindowVisibility visibility)
+{
+    // TODO(Giovanni): Implement
+    return;
+}
+
+void renderer_draw_line(Window *window, f32 x1, f32 y1, f32 x2, f32 y2, Color color)
+{
+    // TODO(Giovanni): Implement
+    return;
+}
+
+void renderer_draw_circle(Window *window, f32 x, f32 y, f32 radius, Color color, b32 filled)
 {
     // TODO(Giovanni): Implement
     return;
