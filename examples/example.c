@@ -15,6 +15,8 @@ int main(void)
     f32 applied_font_size = font_size;
     renderer_font_switch(window, current_font, font_size);
 
+    
+    
     while (!renderer_window_should_quit(window)) {
         renderer_window_poll_events(window);
 
@@ -45,6 +47,12 @@ int main(void)
         else if (input_key_down(window->input->keyboard, SCANCODE_F2)) next_font = L"Calibri";
         else if (input_key_down(window->input->keyboard, SCANCODE_F3)) next_font = L"Candara";
 
+        if(input_key_down(window->input->keyboard, SCANCODE_F11))       renderer_window_set_visibility(window, WINDOW_VISIBILITY_FULLSCREEN);
+        else if (input_key_down(window->input->keyboard, SCANCODE_F10)) renderer_window_set_visibility(window, WINDOW_VISIBILITY_MAXIMIZED);
+        else if (input_key_down(window->input->keyboard, SCANCODE_F9)) renderer_window_set_visibility(window, WINDOW_VISIBILITY_MINIMIZED);
+        else if (input_key_down(window->input->keyboard, SCANCODE_F8)) renderer_window_set_visibility(window, WINDOW_VISIBILITY_HIDDEN);
+        else if (input_key_down(window->input->keyboard, SCANCODE_F7)) renderer_window_set_visibility(window, WINDOW_VISIBILITY_SHOWN);
+        
         if (next_font != current_font || font_size != applied_font_size) {
             current_font = next_font;
             applied_font_size = font_size;

@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 set "CC=cl.exe"
-set "CFLAGS=-nologo -Zi -FC -Od -Iinclude -Ivendor/c_d2d_dwrite"
+set "CFLAGS=-nologo -W3 -WX -Zi -FC -Od -Iinclude -Ivendor/c_d2d_dwrite"
 set "LIBS=User32.lib"
 
 set "OUT_DIR=bin_win32"

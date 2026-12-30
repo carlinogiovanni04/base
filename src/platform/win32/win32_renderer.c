@@ -267,6 +267,35 @@ void renderer_window_resize(Window *window, i32 size_x, i32 size_y)
 }
 
 
+void renderer_window_set_visibility(Window *window, WindowVisibility visibility)
+{
+    switch (visibility)
+    {
+    case WINDOW_VISIBILITY_SHOWN:
+        ShowWindow(window->handle, SW_SHOW);
+        SetWindowLong(window->handle, GWL_STYLE, GetWindowLong(window->handle, GWL_STYLE) | (WS_CAPTION | WS_THICKFRAME));
+        break;
+    case WINDOW_VISIBILITY_HIDDEN:
+        ShowWindow(window->handle, SW_HIDE);
+        SetWindowLong(window->handle, GWL_STYLE, GetWindowLong(window->handle, GWL_STYLE) | (WS_CAPTION | WS_THICKFRAME));
+        break;
+    case WINDOW_VISIBILITY_MINIMIZED:
+        ShowWindow(window->handle, SW_MINIMIZE);
+        SetWindowLong(window->handle, GWL_STYLE, GetWindowLong(window->handle, GWL_STYLE) | (WS_CAPTION | WS_THICKFRAME));
+        break;
+    case WINDOW_VISIBILITY_MAXIMIZED:
+        ShowWindow(window->handle, SW_MAXIMIZE);
+        SetWindowLong(window->handle, GWL_STYLE, GetWindowLong(window->handle, GWL_STYLE) | (WS_CAPTION | WS_THICKFRAME));
+        break;
+    case WINDOW_VISIBILITY_FULLSCREEN:
+        ShowWindow(window->handle, SW_SHOWMAXIMIZED);
+        SetWindowLong(window->handle, GWL_STYLE, GetWindowLong(window->handle, GWL_STYLE) & ~(WS_CAPTION | WS_THICKFRAME));
+        SetWindowPos(window->handle, HWND_TOPMOST, 0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), SWP_FRAMECHANGED);
+        break;
+    }
+}
+
+    
 void renderer_init(Window *window)
 {
     HRESULT hr = D2D1CreateFactory(

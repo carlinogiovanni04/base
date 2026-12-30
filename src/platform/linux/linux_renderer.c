@@ -312,3 +312,9 @@ void renderer_font_switch(Window *window, const wchar_t* font_family, f32 font_s
     // TODO(Giovanni): Implement
     return;
 }
+
+void renderer_window_set_visibility(Window *window, WindowVisibility visibility)
+{
+    // TODO(Giovanni): Implement
+    return;
+}

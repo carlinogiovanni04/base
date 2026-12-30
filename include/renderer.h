@@ -36,6 +36,15 @@ typedef struct
     void *font;
 } Window;
 
+
+typedef enum{
+    WINDOW_VISIBILITY_SHOWN,
+    WINDOW_VISIBILITY_HIDDEN,
+    WINDOW_VISIBILITY_MINIMIZED,
+    WINDOW_VISIBILITY_MAXIMIZED,
+    WINDOW_VISIBILITY_FULLSCREEN
+} WindowVisibility;
+
 // NOTE(Giovanni): move to math or utils
 typedef struct {
     f32 r, g, b, a;
@@ -47,10 +56,12 @@ typedef enum {
     TEXT_ALIGN_RIGHT
 } TextAlign;
 
+
 Window *renderer_window_create(Arena *arena, const char *title, i32 size_x, i32 size_y);
 void renderer_window_poll_events(Window *window);
 b32 renderer_window_should_quit(Window *window);
 void renderer_window_resize(Window *window, i32 size_x, i32 size_y);
+void renderer_window_set_visibility(Window* window, WindowVisibility visibility);
 
 void renderer_init(Window *window);
 
