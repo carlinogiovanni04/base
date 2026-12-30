@@ -305,3 +305,10 @@ void renderer_draw_text_aligned(Window *window, const char *text, f32 x, f32 y, 
 {
 	internal_draw_text(window, text, x, y, max_width, max_height, color, align, true);
 }
+
+
+void renderer_font_switch(Window *window, const wchar_t* font_family, f32 font_size)
+{
+    // TODO(Giovanni): Implement
+    return;
+}

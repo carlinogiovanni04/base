@@ -14,5 +14,7 @@ if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
 "%CC%" %SRC% %CFLAGS% -Fe:"%OUT%" -link %LIBS%
 if errorlevel 1 exit /b %errorlevel%
 
+del /q *.obj
+
 echo Built %OUT%
 endlocal

@@ -51,14 +51,20 @@ Window *renderer_window_create(Arena *arena, const char *title, i32 size_x, i32 
 void renderer_window_poll_events(Window *window);
 b32 renderer_window_should_quit(Window *window);
 void renderer_window_resize(Window *window, i32 size_x, i32 size_y);
+
 void renderer_init(Window *window);
+
 void renderer_draw_begin(Window *window, Color clear_color);
 void renderer_draw_end(Window *window);
+
 void renderer_draw_rectangle(Window *window, f32 x, f32 y, f32 width, f32 height, f32 radius, Color color);
+
+void renderer_font_switch(Window *window, const wchar_t* font_family, f32 font_size);
+
 void renderer_draw_text(Window *window, const char *text, f32 x, f32 y, f32 max_width, f32 max_height, Color color);
 void renderer_draw_text_aligned(Window *window, const char *text, f32 x, f32 y, f32 max_width, f32 max_height, Color color, TextAlign align);
+
 Color renderer_color_from_hex(u32 hex);
 u32 renderer_color_to_hex(Color color);
-
 
 #endif // RENDERER_H

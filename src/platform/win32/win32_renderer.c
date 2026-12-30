@@ -21,26 +21,58 @@ static const GUID MY_IID_IDWriteFactory = {
     0xb859ee5a, 0xd838, 0x4b5b, { 0xa2, 0xe8, 0x1a, 0xdc, 0x7d, 0x93, 0xdb, 0x48 }
 };
 
+static i32 scancode_to_index(KeyboardScancode sc)
+{
+    u32 v = (u32)sc;
+    if (v < 0x100) return (i32)v;
+    if ((v & 0xFF00) == 0xE000) return 0x100 + (i32)(v & 0xFF); // 256..511
+    if (sc == SCANCODE_PAUSE) return 512;
+    return -1;
+}
+
 static KeyboardScancode win32_vk_to_scancode(WPARAM wParam, LPARAM lParam)
 {
-    UINT scan = MapVirtualKey((UINT)wParam, MAPVK_VK_TO_VSC);
-    b32 is_extended = (lParam & (1 << 24)) != 0;
+    b32 is_extended = (lParam & (1LL << 24)) != 0;
+    u32 raw_scan = (u32)((lParam >> 16) & 0xFF);
 
     switch (wParam) {
-        case VK_LEFT:   return SCANCODE_LEFT;
-        case VK_RIGHT:  return SCANCODE_RIGHT;
-        case VK_UP:     return SCANCODE_UP;
-        case VK_DOWN:   return SCANCODE_DOWN;
-        case VK_DELETE: return SCANCODE_DELETE;
-        case VK_INSERT: return SCANCODE_INSERT;
-        case VK_HOME:   return SCANCODE_HOME;
-        case VK_END:    return SCANCODE_END;
-        case VK_PRIOR:  return SCANCODE_PAGEUP;
-        case VK_NEXT:   return SCANCODE_PAGEDOWN;
-        case VK_RETURN: return is_extended ? SCANCODE_KP_ENTER : SCANCODE_ENTER;
-        case VK_DIVIDE: return SCANCODE_KP_DIVIDE;
-        case VK_NUMLOCK:return SCANCODE_KP_NUMLOCK;
-        default:        return (KeyboardScancode)scan;
+        case VK_SHIFT:   return (raw_scan == 0x36) ? SCANCODE_RSHIFT : SCANCODE_LSHIFT;
+        case VK_CONTROL: return is_extended ? SCANCODE_RCTRL : SCANCODE_LCTRL;
+        case VK_MENU:    return is_extended ? SCANCODE_RALT : SCANCODE_LALT;
+
+        case VK_LEFT:    return is_extended ? SCANCODE_LEFT : SCANCODE_KP_4;
+        case VK_RIGHT:   return is_extended ? SCANCODE_RIGHT : SCANCODE_KP_6;
+        case VK_UP:      return is_extended ? SCANCODE_UP : SCANCODE_KP_8;
+        case VK_DOWN:    return is_extended ? SCANCODE_DOWN : SCANCODE_KP_2;
+        case VK_HOME:    return is_extended ? SCANCODE_HOME : SCANCODE_KP_7;
+        case VK_END:     return is_extended ? SCANCODE_END : SCANCODE_KP_1;
+        case VK_PRIOR:   return is_extended ? SCANCODE_PAGEUP : SCANCODE_KP_9;
+        case VK_NEXT:    return is_extended ? SCANCODE_PAGEDOWN : SCANCODE_KP_3;
+        case VK_INSERT:  return is_extended ? SCANCODE_INSERT : SCANCODE_KP_0;
+        case VK_DELETE:  return is_extended ? SCANCODE_DELETE : SCANCODE_KP_DECIMAL;
+        case VK_RETURN:  return is_extended ? SCANCODE_KP_ENTER : SCANCODE_ENTER;
+        case VK_DIVIDE:  return SCANCODE_KP_DIVIDE;
+        case VK_MULTIPLY:return SCANCODE_KP_MULTIPLY;
+        case VK_ADD:     return SCANCODE_KP_PLUS;
+        case VK_SUBTRACT:return SCANCODE_KP_MINUS;
+        case VK_NUMLOCK: return SCANCODE_NUMLOCK;
+
+        case VK_OEM_PLUS:   return SCANCODE_EQUALS;
+        case VK_OEM_MINUS:  return SCANCODE_MINUS;
+        case VK_OEM_1:      return SCANCODE_SEMICOLON;
+        case VK_OEM_2:      return SCANCODE_SLASH;
+        case VK_OEM_3:      return SCANCODE_BACKQUOTE;
+        case VK_OEM_4:      return SCANCODE_LEFTBRACKET;
+        case VK_OEM_5:      return SCANCODE_BACKSLASH;
+        case VK_OEM_6:      return SCANCODE_RIGHTBRACKET;
+        case VK_OEM_7:      return SCANCODE_APOSTROPHE;
+        case VK_OEM_COMMA:  return SCANCODE_COMMA;
+        case VK_OEM_PERIOD: return SCANCODE_PERIOD;
+
+        default: {
+            UINT scan = MapVirtualKey((UINT)wParam, MAPVK_VK_TO_VSC);
+            return is_extended ? (KeyboardScancode)(0xE000u | scan) : (KeyboardScancode)scan;
+        }
     }
 }
 
@@ -293,12 +325,12 @@ void renderer_init(Window *window)
     IDWriteTextFormat *text_format = NULL;
     hr = IDWriteFactory_CreateTextFormat(
         dwrite_factory,
-        L"Segoe UI", // NOTE(Giovanni): Allow font changing, setting default font???
+        L"Segoe UI",
         NULL,
         DWRITE_FONT_WEIGHT_NORMAL,
         DWRITE_FONT_STYLE_NORMAL,
         DWRITE_FONT_STRETCH_NORMAL,
-        18.0f,     // NOTE(Giovanni): Allow font size changing
+        18.0f,     
         L"en-us",
         &text_format
     );
@@ -306,6 +338,28 @@ void renderer_init(Window *window)
     window->text_format = text_format;
 }
 
+void renderer_font_switch(Window *window, const wchar_t* font_family, f32 font_size)
+{
+    if (window->text_format) {
+        IDWriteTextFormat_Release((IDWriteTextFormat *)window->text_format);
+        window->text_format = NULL;
+    }
+    
+    IDWriteTextFormat *text_format = NULL;
+    HRESULT hr = IDWriteFactory_CreateTextFormat(
+        window->dwrite_factory,
+        font_family, 
+        NULL,
+        DWRITE_FONT_WEIGHT_NORMAL,
+        DWRITE_FONT_STYLE_NORMAL,
+        DWRITE_FONT_STRETCH_NORMAL,
+        font_size,
+        L"en-us",
+        &text_format
+    );
+    ASSERT(SUCCEEDED(hr));
+    window->text_format = text_format;
+}
 
 void renderer_draw_begin(Window *window, Color clear_color)
 {
