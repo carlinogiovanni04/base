@@ -510,41 +510,6 @@ void renderer_draw_text(Window *window, const char *text, f32 x, f32 y, f32 max_
     );
 }
 
-void renderer_draw_text_aligned(Window *window, const char *text, f32 x, f32 y, f32 max_width, f32 max_height, Color color, TextAlign align)
-{
-    if (!text || !text[0]) return;
-
-    wchar_t wide_buf[1024];
-    i32 wide_len = MultiByteToWideChar(CP_UTF8, 0, text, -1, wide_buf, 1024);
-    if (wide_len <= 1) return;
-
-    ID2D1HwndRenderTarget *rt = (ID2D1HwndRenderTarget *)window->render_target;
-    ID2D1SolidColorBrush *brush = (ID2D1SolidColorBrush *)window->brush;
-    IDWriteTextFormat *fmt = (IDWriteTextFormat *)window->text_format;
-
-    DWRITE_TEXT_ALIGNMENT dwrite_align = DWRITE_TEXT_ALIGNMENT_LEADING;
-    if (align == TEXT_ALIGN_CENTER) dwrite_align = DWRITE_TEXT_ALIGNMENT_CENTER;
-    else if (align == TEXT_ALIGN_RIGHT) dwrite_align = DWRITE_TEXT_ALIGNMENT_TRAILING;
-
-    IDWriteTextFormat_SetTextAlignment(fmt, dwrite_align);
-    IDWriteTextFormat_SetParagraphAlignment(fmt, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-
-    D2D1_COLOR_F d2d_color = { color.r, color.g, color.b, color.a };
-    ID2D1SolidColorBrush_SetColor(brush, &d2d_color);
-
-    D2D1_RECT_F layout_rect = { x, y, x + max_width, y + max_height };
-    ID2D1HwndRenderTarget_DrawText(
-        rt,
-        wide_buf,
-        (UINT32)(wide_len - 1),
-        fmt,
-        &layout_rect,
-        (ID2D1Brush *)brush,
-        D2D1_DRAW_TEXT_OPTIONS_CLIP,
-        DWRITE_MEASURING_MODE_NATURAL
-    );
-}
-
 void renderer_draw_line(Window *window, f32 x1, f32 y1, f32 x2, f32 y2, Color color) {
     ID2D1RenderTarget *rt = (ID2D1RenderTarget *)window->render_target;
 
@@ -602,3 +567,39 @@ void renderer_draw_circle(Window *window, f32 x, f32 y, f32 radius, Color color,
    
     }
 }
+
+void renderer_draw_text_aligned(Window *window, const char *text, f32 x, f32 y, f32 max_width, f32 max_height, Color color, TextAlign align)
+{
+    if (!text || !text[0]) return;
+
+    wchar_t wide_buf[1024];
+    i32 wide_len = MultiByteToWideChar(CP_UTF8, 0, text, -1, wide_buf, 1024);
+    if (wide_len <= 1) return;
+
+    ID2D1HwndRenderTarget *rt = (ID2D1HwndRenderTarget *)window->render_target;
+    ID2D1SolidColorBrush *brush = (ID2D1SolidColorBrush *)window->brush;
+    IDWriteTextFormat *fmt = (IDWriteTextFormat *)window->text_format;
+
+    DWRITE_TEXT_ALIGNMENT dwrite_align = DWRITE_TEXT_ALIGNMENT_LEADING;
+    if (align == TEXT_ALIGN_CENTER) dwrite_align = DWRITE_TEXT_ALIGNMENT_CENTER;
+    else if (align == TEXT_ALIGN_RIGHT) dwrite_align = DWRITE_TEXT_ALIGNMENT_TRAILING;
+
+    IDWriteTextFormat_SetTextAlignment(fmt, dwrite_align);
+    IDWriteTextFormat_SetParagraphAlignment(fmt, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+    D2D1_COLOR_F d2d_color = { color.r, color.g, color.b, color.a };
+    ID2D1SolidColorBrush_SetColor(brush, &d2d_color);
+
+    D2D1_RECT_F layout_rect = { x, y, x + max_width, y + max_height };
+    ID2D1HwndRenderTarget_DrawText(
+        rt,
+        wide_buf,
+        (UINT32)(wide_len - 1),
+        fmt,
+        &layout_rect,
+        (ID2D1Brush *)brush,
+        D2D1_DRAW_TEXT_OPTIONS_CLIP,
+        DWRITE_MEASURING_MODE_NATURAL
+    );
+}
+

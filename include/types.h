@@ -67,5 +67,18 @@ do { \
 #define ASSERT(expr) ((void)sizeof(expr))
 #endif
 
+#ifdef _WIN32
+#include <Windows.h>
+#define THROW_EXCEPTION(msg)\
+    do {                                                                \
+    MessageBox(NULL, (msg), "Fatal Error", MB_OK | MB_ICONERROR);       \
+    DEBUG_BREAK();                                                      \
+    PostQuitMessage(0xFF);                                              \
+    }while(0)
+#else
+#include <unistd.h>
+#define THROW_EXCEPTION(msg) perror(msg)
+#endif
+
 
 #endif

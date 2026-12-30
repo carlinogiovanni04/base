@@ -1,1 +1,4 @@
--I/home/giovanni/Code/base/include
+-I./include
+-I./vendor/c_d2d_dwrite
+-I./include/platform/win32
+-DDEBUG

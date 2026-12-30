@@ -64,10 +64,15 @@ int main(void)
         renderer_draw_text_aligned(window, "Click Me", 40.0f, 40.0f, 280.0f, 64.0f, (Color){ 1.0f, 1.0f, 1.0f, 1.0f }, TEXT_ALIGN_CENTER);
         renderer_draw_text(window, "Press ESC to quit", 40.0f, 124.0f, 300.0f, 32.0f, (Color){ 0.70f, 0.72f, 0.78f, 1.0f });
 
-        //renderer_draw_circle(window, 100, 100, 100.0f, (Color){ 0.20f, 0.45f, 0.85f, 1.0f }, true);
+        // renderer_draw_circle(window, 100, 100, 100.0f, (Color){ 0.20f, 0.45f, 0.85f, 1.0f }, true);
 
         renderer_draw_end(window);
     }
+
+    memory_dump();
+    
+    arena_destroy(arena);
+    
 
     return 0;    
 
